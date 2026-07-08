@@ -46,10 +46,10 @@
     opacity: 0.45;
     text-decoration: line-through;
   }
-  .c-painted { background: #103027; color: #7fffd4; box-shadow: inset 0 0 0 2px #00ffaa99; }
-  .c-rover.c-painted { background: #102438; color: #44aaff; border-color: #44aaff; box-shadow: inset 0 0 0 3px #00ffaa99; }
-  .c-wall.c-painted { background: #26301a; color: #d6ff88; }
-  .c-unk.c-painted { background: #10252a; color: #88ffee; }
+  .c-painted { background: #3b3f42; color: #e0e6ed; box-shadow: inset 0 0 0 2px #d0d6dc99; }
+  .c-rover.c-painted { background: #2b3238; color: #ffffff; border-color: #ffffff; box-shadow: inset 0 0 0 3px #d0d6dc99; }
+  .c-wall.c-painted { background: #454545; color: #cccccc; }
+  .c-unk.c-painted { background: #25282b; color: #aaaaaa; }
   .c-sens  { outline: 1px solid #00ff8818; outline-offset: -1px; }
   .c-trail { background: #0a1e10; color: #1a6633; }
   .c-fail  { background: #200a0a; color: #663322; }
@@ -272,17 +272,10 @@
 
       <div class="btn-row">
         <button class="compact" onclick="randomizeObstacles()">⚄  RANDOMIZE</button>
-        <button id="btn-paint-mode" class="compact" onclick="setEditMode('paint')">🖌️ PAINT</button>
       </div>
       <div class="btn-row">
         <button class="compact danger" onclick="clearObstacles()">✕  CLEAR ALL</button>
-        <button class="compact" onclick="document.getElementById('import-file').click()">📁  IMPORT JSON</button>
       </div>
-      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importMission(event)">
-      <label class="compact" style="display:flex;align-items:center;gap:6px;font-size:11px;color:#889988;border:1px solid #1a2e1a;background:#0a0f18;padding:6px 10px;border-radius:4px;cursor:pointer;">
-        <input type="checkbox" id="exact-replay" style="accent-color:#00ff88;cursor:pointer">
-        Exact replay
-      </label>
       <div class="btn-row">
         <button id="btn-place-rover" class="compact" onclick="setEditMode('place-rover')">◈  ROVER</button>
         <button id="btn-place-A" class="compact" onclick="setEditMode('place-A')" style="color:#ffcc00;border-color:#ffcc0066">Ⓐ  PLACE A</button>
@@ -310,8 +303,7 @@
       </div>
       <button id="btn-go" onclick="toggleGo()" style="font-weight:bold;font-size:14px;padding:12px">▶  GO</button>
       <div class="btn-row">
-        <button class="compact" onclick="exportMission()">💾  EXPORT JSON</button>
-        <button class="compact danger" onclick="backToSetup()">↩  SETUP</button>
+        <button class="compact danger" onclick="backToSetup()" style="width: 100%;">↩  SETUP</button>
       </div>
     </div>
 

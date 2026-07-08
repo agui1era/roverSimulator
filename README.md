@@ -1,8 +1,8 @@
-# ◈ Rover Navigator
+# ◈ Rover Navigator: A Prototype Cognitive RTOS
 
-A grid-world rover navigated by an LLM, with a BFS safety net. Built to explore how a language model behaves as a real-time planning agent under partial observability and a changing environment.
+We are exploring the foundations of what could become a **Cognitive Real-Time Operating System (RTOS)** for robotics and autonomous agents. This project is a closed-loop simulator where an LLM (Large Language Model like OpenAI or Gemini) acts as the central "brain" of a rover, bridging the gap between high-level natural language reasoning and low-level sensory-motor execution.
 
-The rover starts blind. Its sensor reveals nearby cells. It builds a mental map. The LLM plans a path from that mental map. If the LLM gets stuck, a basic BFS algorithm steps in as ground truth.
+Unlike simple chatbots, this rover operates autonomously in a stateful loop. It perceives its environment, updates its memory, plans its next moves, and executes them—all while dealing with dynamic obstacles and sensor limitations.
 
 ---
 
@@ -217,6 +217,66 @@ The decision timeline + ASCII-grid inspector make the model's failure modes visi
 
 ---
 
+## Reddit pitch
+
+### Building a "Cognitive RTOS": an AI-driven autonomous rover simulator
+
+This project explores the foundations of what could become a **Cognitive Real-Time Operating System (RTOS)** for robotics and autonomous agents. It is a closed-loop simulator where an LLM acts as the central "brain" of a rover, bridging high-level natural-language reasoning with low-level sensory-motor execution in a dynamic, partially known environment.
+
+If you are interested in agentic AI, autonomous navigation, or cognitive architectures for robotics, this project is meant to be a practical playground.
+
+### How it works
+
+Unlike a chatbot, the rover operates autonomously in a stateful loop: it perceives the environment, updates memory, plans its next moves, and executes them while dealing with dynamic obstacles and limited sensors.
+
+#### 1. Two-tiered cognitive architecture
+
+To prevent the LLM from losing context or getting overwhelmed, the thinking process is split into two layers:
+
+- **Strategic planning, the commander:** when the user enters a natural-language mission such as "Go to zone A, paint the floor, and return to origin", a high-level LLM call decomposes the mission into an ordered list of discrete phases with clear end conditions. The system tracks these phases sequentially, reducing the long-term memory burden on the model.
+- **Tactical execution, the driver:** for each phase, the rover navigates the grid. The tactical LLM receives an ASCII representation of the known world, current heading, sensor context, and recent decisions. It returns relative movement commands: `F`, `B`, `L`, `R`, and `P`.
+
+#### 2. Iterative refinement, or self-critique
+
+The configurable "Thinking Iterations" setting lets the LLM revise its own plan before acting:
+
+1. It drafts a route.
+2. The simulator predicts where that route would lead.
+3. The result is fed back to the model so it can critique and improve the plan before execution.
+
+This approximates a slower "System 2" reasoning pass before the rover commits to physical movement.
+
+#### 3. Sensory memory and dynamic obstacles
+
+The rover does not get a god-eye view. It relies on a directional sensor cone and builds memory from what it has actually scanned.
+
+- **Memory mapping:** as it moves, it records obstacles into `known_walls`.
+- **Dynamic environment:** hidden obstacles can move randomly. If the rover re-scans a previously blocked cell and sees that it is empty, it clears that stale memory.
+- **Blind spots:** if an obstacle moves behind the rover, the rover remains unaware until it turns its sensors back in that direction.
+
+#### 4. Hybrid navigation: LLM plus algorithmic fallbacks
+
+LLMs can reason about missions, but they can still fail at strict spatial routing. To keep the rover robust, the simulator includes deterministic BFS fallback. If the LLM repeatedly gets stuck or returns invalid paths, BFS computes a known-safe route through the rover's current map. The LLM is told that fallback was used, then cognitive control resumes.
+
+### Why this matters
+
+Traditional robotics frameworks are strong at deterministic real-time tasks, but they do not provide semantic understanding by themselves. This simulator experiments with a different layer: a structured loop where the scheduler manages thoughts, strategy, memory, and context, not just CPU threads or motor commands.
+
+That is the "Cognitive RTOS" angle: an operating layer for embodied agents where language models can reason, inspect memory, revise plans, and still be constrained by deterministic safety rails.
+
+### Looking for collaborators
+
+Potential next steps:
+
+- Multi-agent communication, with several rovers sharing one memory map.
+- Vision input, using real frames instead of ASCII grids.
+- A 3D environment in Unity, Unreal, or a browser-based renderer.
+- Prompt and runtime optimization to reduce token usage and latency.
+
+If you are a developer, AI researcher, or robotics enthusiast interested in autonomous agents, this is a small but concrete place to experiment.
+
+---
+
 ## Known limitations
 
 - Single-user (global `game` state in process memory)
@@ -224,3 +284,22 @@ The decision timeline + ASCII-grid inspector make the model's failure modes visi
 - No undo for placed obstacles
 - Movement is 4-directional only (no diagonals)
 - The LLM occasionally returns plans containing immediate U-turns; the BFS fallback usually catches these via the replan-window mechanism
+
+---
+
+## Deployment to a VPS
+
+A complete deployment script is included to automatically package the project, upload it to a Linux VPS (Ubuntu/Debian recommended), and configure it as a systemd service.
+
+```bash
+# Run this from your local Mac/PC
+./deploy.sh root@your-vps-ip
+```
+
+The script will ask you for:
+- Your domain name (e.g. `rover.example.com`)
+- Your OpenAI / Gemini API Keys
+- A password to protect the web interface
+- An email for SSL certificates (Let's Encrypt)
+
+It uses Caddy (or Nginx) to automatically secure the site with HTTPS.
